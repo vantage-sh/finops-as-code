@@ -1,0 +1,6 @@
+﻿Email,Team,Region
+Ada.Lovelace@Example.com,Platform,AMER
+"o'brien@example.com",Platform,EMEA
+ sam@example.com ,Data,AMER
+sam@example.com,Data,AMER
+ivy@example.com,,APAC

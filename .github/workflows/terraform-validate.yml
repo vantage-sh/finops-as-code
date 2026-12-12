@@ -22,17 +22,17 @@ jobs:
         with:
           terraform_version: "1.15.8"
 
-      - name: Validate every demo directory
+      - name: Validate every demo directory, and run its tests if it has any
         run: |
           set -uo pipefail
           failed=0
-          for dir in $(find terraform -name '*.tf' -not -path '*/.terraform/*' -exec dirname {} \; | sort -u); do
+          for dir in $(find terraform -name '*.tf' -not -path '*/.terraform/*' -not -path '*/tests/*' -exec dirname {} \; | sort -u); do
             echo "::group::${dir}"
-            if (cd "$dir" && terraform init -backend=false -input=false > /dev/null && terraform validate -no-color); then
+            if (cd "$dir" && terraform init -backend=false -input=false > /dev/null && terraform validate -no-color && { [ ! -d tests ] || terraform test -no-color; }); then
               echo "::endgroup::"
             else
               echo "::endgroup::"
-              echo "::error::validation failed in ${dir}"
+              echo "::error::validation or tests failed in ${dir}"
               failed=1
             fi
           done

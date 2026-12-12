@@ -1,0 +1,6 @@
+user_email,cost_center_id,office
+
+ada@example.com,00100,"New
+York"
+,00100,Boston
+sam@example.com,,Toronto
