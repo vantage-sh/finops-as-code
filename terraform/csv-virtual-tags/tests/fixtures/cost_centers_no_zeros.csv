@@ -1,0 +1,3 @@
+cost_center_id,department_name,budget_owner,finance_partner,division
+1234,Platform,Alex Example,Jo Example,Product
+456,Data (Core),Alex Example,Jo Example,Product

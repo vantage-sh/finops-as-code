@@ -1,0 +1,45 @@
+# Copy this file to terraform.tfvars, then point it at your own files and headers.
+
+# One row per person. The identity column holds the value that appears on
+# their costs, usually a work email.
+users_file = "users.csv"
+user_columns = {
+  identity = "user_email"
+  join     = "cost_center_id" # the column that links to the lookup file
+}
+
+# Columns of the users file to turn into tags: CSV header = Vantage tag key.
+user_tags = {
+  cost_center_id = "Cost Center"
+  office         = "Office"
+}
+
+# Optional second file with one row per cost center, department or team.
+# Leave these three out if everything you need is in the users file.
+lookup_file = "cost_centers.csv"
+lookup_key  = "cost_center_id"
+lookup_tags = {
+  department_name = "Department"
+  budget_owner    = "Budget Owner"
+  finance_partner = "Finance Partner"
+  division        = "Division"
+}
+
+# Where the identity shows up on your costs: Vantage provider key = billed tag key.
+# Vantage writes vntg:ai:user_email on Claude.ai, GitHub Copilot, Cursor,
+# ChatGPT and Anyscale costs. Add a line for each provider you have connected.
+identity_sources = {
+  anthropic = "vntg:ai:user_email"
+  github    = "vntg:ai:user_email"
+  # cursor  = "vntg:ai:user_email"
+  # open_ai = "vntg:ai:user_email"
+}
+
+# For an identity that keeps capitals, such as a login in vntg:ai:user_name:
+# lowercase_identities = false
+
+# The earliest month to tag, as the first day of that month. The files say
+# where people sit today, and that is what gets applied to every month from
+# here on, so start with the current month unless you want today's
+# assignments on past months too.
+backfill_until = "2026-12-01"

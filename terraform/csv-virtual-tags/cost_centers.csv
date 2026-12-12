@@ -1,0 +1,5 @@
+cost_center_id,department_name,budget_owner,finance_partner,division
+01234,Platform,Alex Example,Jo Example,Product
+00456,Data (Core),Alex Example,Jo Example,Product
+07890,Support,,Kim Example,Operations
+05555,Field Services,Pat Example,Kim Example,Operations
