@@ -58,7 +58,7 @@ Open the `terraform.tfvars` you copied above in a text editor. Replace the sampl
 | `backfill_until` | Earliest month to tag, as a quoted first-of-month date such as `"2026-12-01"`. Use the current month or choose an earlier month to apply today's assignments to past spend. Vantage skips locked billing months. |
 | `lowercase_identities` | Defaults to `true`. Use `false` for a billed field that keeps capitals. |
 | `overridable` | Defaults to `true`. A matching virtual tag can replace a provider's value for the same key in Vantage. Choose unused keys to keep the two separate. |
-| `max_values_per_tag` | Number of distinct values before a tag splits. Defaults to 100. Raise it only if Vantage has raised your account's limit. |
+| `max_values_per_tag` | Defaults to `100`, Vantage's standard limit of values per virtual tag. A column with more distinct values splits into parts. Terraform can't see your account's limit, so if Vantage has raised it, set this to the new limit to keep each column one tag. Never set it above your limit. [Limits](#limits) |
 
 Emails are trimmed and lowercased to match `vntg:ai:user_email`. To match GitHub logins, use your login column as `identity`, set `github = "vntg:ai:user_name"` in `identity_sources`, and set `lowercase_identities = false` to keep capitals.
 
@@ -170,6 +170,7 @@ A problem in one record affects only that record, and a warning names it, so eve
 | Error | “Set at least one provider” | Use a Vantage provider key with lowercase letters, digits or underscores and a non-empty billed tag key. |
 | Error | “Use the first day of the current month or an earlier month” | Enter a quoted date like `"2026-12-01"`. |
 | Error | “max_values_per_tag must be a whole number” | Enter an integer of at least 1 within your account's limit. |
+| Error | “Quota exceeded” when you apply | `max_values_per_tag` is above your account's limit. Set it to your limit, 100 unless Vantage raised it, and apply again to refill the split tags. |
 | Error | “No row of” the people file “has a usable” identity | Check that `user_columns.identity` names the column with the emails, and that the column is filled in. |
 | Error | no group ID “has a usable row in” the second file | Check that both files write the IDs the same way, including leading zeros. |
 | Warning | group IDs “have no row in” the second file | Add each missing ID to the second file or correct the ID in the people file. Those people still get the tags from the people file. |
@@ -203,6 +204,9 @@ module "people_tags" {
   lookup_tags      = { budget_owner = "Budget Owner" }
   identity_sources = { github = "vntg:ai:user_email" }
   backfill_until   = "2026-12-01"
+
+  # Defaults to 100. Set it to your account's limit if Vantage raised it.
+  max_values_per_tag = 100
 }
 
 output "summary" {
@@ -225,7 +229,7 @@ output "renamed_values" {
 | Two files | Keep one row per person and, optionally, one row per group. Put another level, such as division, in a column of the second file. |
 | A snapshot of today's assignments | Vantage applies the same assignments to every month it reprocesses. Locked billing months keep their previous assignments. Start with the current month to leave earlier reports alone. |
 | Missing people or charges without an identity | Only matching charges get tags. Use the missing-person report above to find gaps. |
-| 100 values per virtual tag by default | Above the limit, sorted values go into `Cost Center part 1`, `Cost Center part 2` and so on. Vantage processes the parts, then combines them under `Cost Center`. Keep grouping by the original key. |
+| 100 values per virtual tag by default | Above the limit, sorted values go into `Cost Center part 1`, `Cost Center part 2` and so on. Vantage processes the parts, then combines them under `Cost Center`. Keep grouping by the original key. After Vantage raises your limit, set `max_values_per_tag` to it. The next plan deletes the parts and changes each split tag in place, so reports that group by the key keep working. Terraform deletes the parts before it updates the tags, so a number above your limit leaves those tags empty until you apply one within it. |
 | 50 virtual tags per account by default | Each part uses another key. Add `summary.virtual_tag_keys` to the number of other virtual tags in your account before applying. |
 | Larger files | Tested with 20,000 people across three providers. Plans took about 10 seconds in that test. Test your own files and provider count if you go beyond it. |
 

@@ -43,3 +43,10 @@ identity_sources = {
 # here on, so start with the current month unless you want today's
 # assignments on past months too.
 backfill_until = "2026-12-01"
+
+# How many values one tag can hold. Defaults to 100, Vantage's standard limit
+# per virtual tag. A column with more values splits into "<key> part 1",
+# "<key> part 2" and so on, combined under the key. Terraform can't see your
+# account's limit, so if Vantage raised it, set the new limit here and each
+# column stays one tag. Never go above your limit.
+max_values_per_tag = 100
